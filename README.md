@@ -17,12 +17,12 @@ n8n checks the key when you save the credential.
 
 ## Operations
 
-| Resource | Operations |
-| --- | --- |
-| Label | **Label With Labeler** (pick one of your labelers from the list), **Label With Inline Spec** (write the questions in the node) |
-| Batch | Create (from input items or a CSV/TSV/JSON/JSONL file URL), Get, Get Many, Cancel |
-| Labeler | Get, Get Many |
-| Account | Get (credit balance, plan, key usage) |
+| Resource | Operations                                                                                                                     |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Label    | **Label With Labeler** (pick one of your labelers from the list), **Label With Inline Spec** (write the questions in the node) |
+| Batch    | Create (from input items or a CSV/TSV/JSON/JSONL file URL), Get, Get Many, Cancel                                              |
+| Labeler  | Get, Get Many                                                                                                                  |
+| Account  | Get (credit balance, plan, key usage)                                                                                          |
 
 **Label** takes a row or an image. Rows can be auto-mapped from the input item (only the fields the labeler reads are sent), picked field by field, or sent as JSON. Images come from a public https URL or a binary field. Items are sent in groups of up to 25 per request, and every request carries an idempotency key, so n8n retries never charge twice.
 
@@ -32,15 +32,15 @@ Every labeled item comes out flat, ready for an **IF** or **Switch** node:
 
 ```json
 {
-  "ticket_id": 101,
-  "status": "ok",
-  "labels": { "is_urgent": true, "topic": "Billing" },
-  "confidence": { "is_urgent": 0.97, "topic": 0.91 },
-  "min_confidence": 0.91,
-  "low_confidence": false,
-  "credits_used": 1,
-  "request_id": "...",
-  "balance": 4210
+	"ticket_id": 101,
+	"status": "ok",
+	"labels": { "is_urgent": true, "topic": "Billing" },
+	"confidence": { "is_urgent": 0.97, "topic": 0.91 },
+	"min_confidence": 0.91,
+	"low_confidence": false,
+	"credits_used": 1,
+	"request_id": "...",
+	"balance": 4210
 }
 ```
 
