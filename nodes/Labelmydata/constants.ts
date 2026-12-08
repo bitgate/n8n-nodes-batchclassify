@@ -1,4 +1,4 @@
-export const LABELMYDATA_BASE_URL = 'https://labelmydata.bitgate.dev';
+export const LABELMYDATA_BASE_URL = 'https://batchclassify.com';
 
 export const LOW_CONFIDENCE = 0.75;
 export const MAX_ITEMS_PER_REQUEST = 25;
