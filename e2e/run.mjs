@@ -227,8 +227,11 @@ function triggerWorkflow(mockUrl) {
 
 function parseRun(output) {
 	const start = output.search(/^\{$/m);
-	assert.ok(start >= 0, `n8n execute printed no run data:\n${output.slice(-2000)}`);
-	return JSON.parse(output.slice(start));
+	const end = output.indexOf('\n}', start);
+	assert.ok(start >= 0 && end > start, `n8n execute printed no run data:\n${output.slice(-2000)}`);
+
+	// More log lines can follow the run data, so we cut at its closing brace
+	return JSON.parse(output.slice(start, end + 2));
 }
 
 function outputOf(run, name, branch = 0) {
@@ -330,12 +333,23 @@ function startN8n(logName, extraEnv = {}) {
 	return child;
 }
 
+// The shell wrapper dies on SIGTERM at once while n8n is still shutting down, so we watch the whole group
+async function groupAlive(pgid) {
+	const { stdout } = await execAsync('ps -A -o pgid=,stat=');
+	return stdout.split('\n').some((line) => {
+		const [group, stat] = line.trim().split(/\s+/);
+		return Number(group) === pgid && !stat.startsWith('Z');
+	});
+}
+
 async function stopN8n(child) {
-	if (child.exitCode !== null || child.signalCode !== null) return;
-	const exited = new Promise((done) => child.once('exit', done));
+	if (!(await groupAlive(child.pid))) return;
 	process.kill(-child.pid, 'SIGTERM');
-	await Promise.race([exited, delay(20000)]);
-	if (child.exitCode === null && child.signalCode === null) process.kill(-child.pid, 'SIGKILL');
+	const deadline = Date.now() + 20000;
+	while ((await groupAlive(child.pid)) && Date.now() < deadline) await delay(250);
+	if (!(await groupAlive(child.pid))) return;
+	process.kill(-child.pid, 'SIGKILL');
+	await waitFor('n8n to exit after SIGKILL', async () => !(await groupAlive(child.pid)));
 }
 
 // The plain health check answers before the REST routes exist, readiness waits for them
