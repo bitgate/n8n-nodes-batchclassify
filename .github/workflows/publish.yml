@@ -1,0 +1,42 @@
+name: Publish
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    # npm trusted publishing and provenance only work on GitHub-hosted runners, not self-hosted ones
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # No registry-url here: setup-node would write an empty token line that blocks the OIDC exchange
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+
+      - name: Check the tag matches package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+
+      # NPM_TOKEN is only needed for the very first publish, before the trusted publisher exists
+      - name: Publish with provenance
+        run: |
+          if [ -n "$NPM_TOKEN" ]; then npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"; fi
+          npm publish --provenance --access public
+        env:
+          RELEASE_MODE: 'true'
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

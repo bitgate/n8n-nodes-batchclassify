@@ -1,0 +1,62 @@
+{
+	"name": "n8n-nodes-labelmydata",
+	"version": "0.1.0",
+	"description": "Label rows and images with labelmydata Labelers, batch big files, and route results by confidence in n8n",
+	"license": "MIT",
+	"homepage": "https://github.com/bitgate/n8n-nodes-labelmydata#readme",
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"labelmydata",
+		"data labeling",
+		"classification",
+		"ai",
+		"llm"
+	],
+	"author": {
+		"name": "bitgate",
+		"email": "bart@bitgate.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/bitgate/n8n-nodes-labelmydata.git"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease",
+		"test": "vitest run"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/LabelmydataApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/Labelmydata/Labelmydata.node.js",
+			"dist/nodes/LabelmydataTrigger/LabelmydataTrigger.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "^1.4.4",
+		"eslint": "9.32.0",
+		"prettier": "3.6.2",
+		"release-it": "^21.1.0",
+		"typescript": "5.9.2",
+		"vitest": "^3.2.7"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	},
+	"bugs": {
+		"url": "https://github.com/bitgate/n8n-nodes-labelmydata/issues"
+	}
+}
