@@ -75,7 +75,7 @@ npm ci
 npm run lint
 npm run build
 npm test
-npm run e2e   # runs a real n8n against a local mock of the labelmydata API
+npm run e2e   # real n8n against a local mock API; N8N_BIN=/path/to/n8n skips npx
 ```
 
 ## Release

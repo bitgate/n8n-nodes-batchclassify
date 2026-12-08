@@ -29,7 +29,8 @@
 		"lint:fix": "n8n-node lint --fix",
 		"release": "n8n-node release",
 		"prepublishOnly": "n8n-node prerelease",
-		"test": "vitest run"
+		"test": "vitest run",
+		"e2e": "node e2e/run.mjs"
 	},
 	"files": [
 		"dist"

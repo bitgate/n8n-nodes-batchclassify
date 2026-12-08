@@ -167,9 +167,19 @@ function hintFor(code: string, body: IDataObject): string | undefined {
 	}
 }
 
+// n8n wraps transport failures in a NodeApiError, so we look through the cause chain for the code
 function isNetworkError(error: unknown): boolean {
-	const code = (error as { code?: unknown } | null)?.code;
-	return typeof code === 'string' && NETWORK_ERROR.test(code);
+	let current: unknown = error;
+	for (let depth = 0; depth < 4 && typeof current === 'object' && current !== null; depth++) {
+		const { code, cause, errorResponse } = current as {
+			code?: unknown;
+			cause?: unknown;
+			errorResponse?: unknown;
+		};
+		if (typeof code === 'string' && NETWORK_ERROR.test(code)) return true;
+		current = cause ?? errorResponse;
+	}
+	return false;
 }
 
 function backoffMs(attempt: number): number {

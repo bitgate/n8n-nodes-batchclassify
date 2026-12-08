@@ -1,8 +1,8 @@
-import { NodeApiError, sleep } from 'n8n-workflow';
+import { NodeApiError, sleep, type JsonObject } from 'n8n-workflow';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { apiRequest, idempotencyKey } from '../nodes/Labelmydata/transport';
-import { executeContext, mockHttp, networkError, type Handler } from './harness';
+import { executeContext, mockHttp, networkError, NODE, type Handler } from './harness';
 
 vi.mock('n8n-workflow', async (importOriginal) => ({
 	...(await importOriginal<typeof import('n8n-workflow')>()),
@@ -118,6 +118,17 @@ describe('apiRequest', () => {
 		expect(error).toBeInstanceOf(NodeApiError);
 		expect(error.message).toMatch(/connection|reach/i);
 		expect(unsafe.http.requests).toHaveLength(1);
+	});
+
+	it('retries network errors that n8n already wrapped in a NodeApiError', async () => {
+		const wrapped = new NodeApiError(NODE, networkError('ECONNRESET') as unknown as JsonObject);
+		const { promise, http } = await call(sequence(wrapped, ok), {
+			method: 'POST',
+			idempotencyKey: 'n8n:1:abc',
+		});
+		await expect(promise).resolves.toMatchObject({ statusCode: 200 });
+		expect(http.requests).toHaveLength(2);
+		expect(http.requests[1].headers).toMatchObject({ 'Idempotency-Key': 'n8n:1:abc' });
 	});
 
 	it('only retries 429 and in-progress replays for unsafe requests', async () => {
