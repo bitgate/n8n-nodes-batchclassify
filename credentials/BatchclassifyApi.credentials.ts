@@ -6,19 +6,19 @@ import type {
 	INodeProperties,
 } from 'n8n-workflow';
 
-import { LABELMYDATA_BASE_URL } from '../nodes/Labelmydata/constants';
+import { BATCHCLASSIFY_BASE_URL } from '../nodes/Batchclassify/constants';
 
-export class LabelmydataApi implements ICredentialType {
-	name = 'labelmydataApi';
+export class BatchclassifyApi implements ICredentialType {
+	name = 'batchclassifyApi';
 
-	displayName = 'Labelmydata API';
+	displayName = 'Batchclassify API';
 
 	icon: Icon = {
-		light: 'file:../nodes/Labelmydata/labelmydata.svg',
-		dark: 'file:../nodes/Labelmydata/labelmydata.dark.svg',
+		light: 'file:../nodes/Batchclassify/batchclassify.svg',
+		dark: 'file:../nodes/Batchclassify/batchclassify.dark.svg',
 	};
 
-	documentationUrl = 'https://github.com/bitgate/n8n-nodes-labelmydata#credentials';
+	documentationUrl = 'https://github.com/bitgate/n8n-nodes-batchclassify#credentials';
 
 	properties: INodeProperties[] = [
 		{
@@ -28,15 +28,15 @@ export class LabelmydataApi implements ICredentialType {
 			typeOptions: { password: true },
 			required: true,
 			default: '',
-			placeholder: 'lmd_live_...',
-			description: 'Create a key on the API page in labelmydata',
+			placeholder: 'bc_live_...',
+			description: 'Create a key on the API page in batchclassify',
 		},
 		{
 			displayName: 'Base URL',
 			name: 'baseUrl',
 			type: 'string',
-			default: LABELMYDATA_BASE_URL,
-			description: 'Leave as is unless labelmydata support tells you otherwise',
+			default: BATCHCLASSIFY_BASE_URL,
+			description: 'Leave as is unless batchclassify support tells you otherwise',
 		},
 	];
 

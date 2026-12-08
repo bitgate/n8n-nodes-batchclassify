@@ -1,7 +1,7 @@
 import { NodeApiError, sleep, type JsonObject } from 'n8n-workflow';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { apiRequest, idempotencyKey } from '../nodes/Labelmydata/transport';
+import { apiRequest, idempotencyKey } from '../nodes/Batchclassify/transport';
 import { executeContext, mockHttp, networkError, NODE, type Handler } from './harness';
 
 vi.mock('n8n-workflow', async (importOriginal) => ({
@@ -55,7 +55,7 @@ describe('apiRequest', () => {
 		});
 		expect(options.headers).toMatchObject({
 			'Idempotency-Key': 'n8n:1:abc',
-			'User-Agent': 'n8n-nodes-labelmydata',
+			'User-Agent': 'n8n-nodes-batchclassify',
 			Accept: 'application/json',
 		});
 	});
@@ -183,7 +183,7 @@ describe('apiRequest', () => {
 	it('handles non-JSON error bodies', async () => {
 		const { promise } = await call(sequence({ statusCode: 400, body: '<html>bad</html>' }));
 		const error = (await promise.catch((caught: unknown) => caught)) as NodeApiError;
-		expect(error.message).toBe('labelmydata answered with HTTP 400');
+		expect(error.message).toBe('batchclassify answered with HTTP 400');
 		expect(error.description).toBe('(code http_400, request req_1)');
 	});
 });

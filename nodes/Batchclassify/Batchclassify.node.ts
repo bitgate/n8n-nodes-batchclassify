@@ -15,25 +15,25 @@ import { executeLabeler, labelerProperties } from './resources/labeler';
 import type { Labeler } from './rows';
 import { apiRequest } from './transport';
 
-export class Labelmydata implements INodeType {
+export class Batchclassify implements INodeType {
 	description: INodeTypeDescription = {
-		displayName: 'labelmydata',
-		name: 'labelmydata',
-		icon: { light: 'file:labelmydata.svg', dark: 'file:labelmydata.dark.svg' },
+		displayName: 'batchclassify',
+		name: 'batchclassify',
+		icon: { light: 'file:batchclassify.svg', dark: 'file:batchclassify.dark.svg' },
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
-			'Label rows and images with your labelmydata labelers and route them by confidence',
+			'Label rows and images with your batchclassify labelers and route them by confidence',
 		defaults: {
-			name: 'labelmydata',
+			name: 'batchclassify',
 		},
 		usableAsTool: true,
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],
 		credentials: [
 			{
-				name: 'labelmydataApi',
+				name: 'batchclassifyApi',
 				required: true,
 			},
 		],

@@ -11,7 +11,7 @@ import type {
 } from 'n8n-workflow';
 import { NodeApiError, NodeOperationError, sleep } from 'n8n-workflow';
 
-import { LABELMYDATA_BASE_URL } from './constants';
+import { BATCHCLASSIFY_BASE_URL } from './constants';
 
 export type ApiContext = IExecuteFunctions | ILoadOptionsFunctions | IHookFunctions;
 
@@ -33,7 +33,7 @@ export interface ApiResponse {
 	requestId: string | undefined;
 }
 
-const USER_AGENT = 'n8n-nodes-labelmydata';
+const USER_AGENT = 'n8n-nodes-batchclassify';
 const DEFAULT_TIMEOUT_MS = 30000;
 const MAX_ATTEMPTS = 5;
 const MAX_WAIT_SECONDS = 60;
@@ -41,9 +41,9 @@ const RETRYABLE_STATUSES = new Set([429, 500, 502, 503, 504]);
 const NETWORK_ERROR = /^(E[A-Z_]+|ERR_[A-Z_]+)$/;
 
 export async function getBaseUrl(this: ApiContext): Promise<string> {
-	const credentials = await this.getCredentials('labelmydataApi');
+	const credentials = await this.getCredentials('batchclassifyApi');
 	const configured = typeof credentials.baseUrl === 'string' ? credentials.baseUrl.trim() : '';
-	return (configured || LABELMYDATA_BASE_URL).replace(/\/+$/, '');
+	return (configured || BATCHCLASSIFY_BASE_URL).replace(/\/+$/, '');
 }
 
 export async function apiRequest(this: ApiContext, request: ApiRequest): Promise<ApiResponse> {
@@ -55,7 +55,7 @@ export async function apiRequest(this: ApiContext, request: ApiRequest): Promise
 		const canRetry = attempt < MAX_ATTEMPTS;
 		let response: IN8nHttpFullResponse;
 		try {
-			response = (await this.helpers.httpRequestWithAuthentication.call(this, 'labelmydataApi', {
+			response = (await this.helpers.httpRequestWithAuthentication.call(this, 'batchclassifyApi', {
 				method: request.method,
 				url: `${baseUrl}${request.path}`,
 				qs: request.qs,
@@ -73,7 +73,7 @@ export async function apiRequest(this: ApiContext, request: ApiRequest): Promise
 				continue;
 			}
 			throw new NodeApiError(this.getNode(), error as JsonObject, {
-				message: 'Could not reach labelmydata',
+				message: 'Could not reach batchclassify',
 				description: (error as Error).message,
 				itemIndex: request.itemIndex,
 			});
@@ -108,7 +108,7 @@ export function apiError(
 	const message =
 		typeof body.message === 'string' && body.message !== ''
 			? body.message
-			: `labelmydata answered with HTTP ${statusCode}`;
+			: `batchclassify answered with HTTP ${statusCode}`;
 	const reference = requestId ? `code ${code}, request ${requestId}` : `code ${code}`;
 	const hint = hintFor(code, body);
 
@@ -143,15 +143,15 @@ function hintFor(code: string, body: IDataObject): string | undefined {
 	switch (code) {
 		case 'unauthenticated':
 		case 'invalid_api_key':
-			return 'Check the API key in your labelmydata credential';
+			return 'Check the API key in your batchclassify credential';
 		case 'insufficient_credit':
 			return typeof body.top_up_url === 'string'
 				? `Top up your credits at ${body.top_up_url}`
-				: 'Top up your labelmydata credits';
+				: 'Top up your batchclassify credits';
 		case 'key_monthly_cap_reached':
-			return "Raise this key's monthly credit cap in labelmydata, or use another key";
+			return "Raise this key's monthly credit cap in batchclassify, or use another key";
 		case 'account_blocked':
-			return 'Contact labelmydata support';
+			return 'Contact batchclassify support';
 		case 'not_found':
 			return 'Check the ID; it may have been deleted';
 		case 'too_large':
@@ -159,7 +159,7 @@ function hintFor(code: string, body: IDataObject): string | undefined {
 		case 'rate_limited':
 			return 'This key is sending too many requests; try again shortly';
 		case 'limit_reached':
-			return 'Delete ones you no longer use in labelmydata, then try again';
+			return 'Delete ones you no longer use in batchclassify, then try again';
 		case 'upstream_failed':
 			return 'Labeling is unavailable right now; try again in a minute';
 		default:

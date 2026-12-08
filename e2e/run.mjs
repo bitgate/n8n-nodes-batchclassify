@@ -21,21 +21,21 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const n8nBin = process.env.N8N_BIN ?? 'npx --yes n8n';
 const n8nPort = Number(process.env.N8N_E2E_PORT ?? 5688);
 const n8nUrl = `http://127.0.0.1:${n8nPort}`;
-const work = mkdtempSync(join(tmpdir(), 'lmd-n8n-e2e-'));
-const credentialId = 'lmdE2eCredential';
+const work = mkdtempSync(join(tmpdir(), 'bc-n8n-e2e-'));
+const credentialId = 'bcE2eCredentials';
 const owner = {
 	email: 'e2e@example.com',
 	firstName: 'E2E',
 	lastName: 'Runner',
 	password: 'E2e-password-1',
 };
-const browserId = 'labelmydata-e2e-browser';
+const browserId = 'batchclassify-e2e-browser';
 const labelPath = `/v1/labelers/${TABLE_LABELER_ID}/label`;
 
 const env = {
 	...process.env,
 	N8N_USER_FOLDER: work,
-	N8N_ENCRYPTION_KEY: 'labelmydata-e2e-encryption-key',
+	N8N_ENCRYPTION_KEY: 'batchclassify-e2e-encryption-key',
 	N8N_PORT: String(n8nPort),
 	N8N_LISTEN_ADDRESS: '127.0.0.1',
 	N8N_RUNNERS_BROKER_PORT: String(n8nPort + 1),
@@ -103,8 +103,8 @@ async function importFixtures(mockUrl) {
 	const credentials = [
 		{
 			id: credentialId,
-			name: 'labelmydata e2e',
-			type: 'labelmydataApi',
+			name: 'batchclassify e2e',
+			type: 'batchclassifyApi',
 			data: { apiKey: MOCK_API_KEY, baseUrl: mockUrl },
 		},
 	];
@@ -118,13 +118,13 @@ async function importFixtures(mockUrl) {
 	await n8n(`import:workflow --input=${join(work, 'workflows.json')}`);
 }
 
-const credentials = { labelmydataApi: { id: credentialId, name: 'labelmydata e2e' } };
+const credentials = { batchclassifyApi: { id: credentialId, name: 'batchclassify e2e' } };
 
-function lmdNode(name, parameters, x, y) {
+function bcNode(name, parameters, x, y) {
 	return {
 		id: randomUUID(),
 		name,
-		type: 'n8n-nodes-labelmydata.labelmydata',
+		type: 'n8n-nodes-batchclassify.batchclassify',
 		typeVersion: 1,
 		position: [x, y],
 		parameters,
@@ -142,7 +142,7 @@ function operationsWorkflow() {
 	const workflow = JSON.parse(readFileSync(join(root, 'examples', 'label-and-route.json'), 'utf8'));
 	const labeler = { __rl: true, mode: 'id', value: TABLE_LABELER_ID };
 	for (const node of workflow.nodes) {
-		if (node.type !== 'n8n-nodes-labelmydata.labelmydata') continue;
+		if (node.type !== 'n8n-nodes-batchclassify.batchclassify') continue;
 		node.parameters.labeler = labeler;
 		node.credentials = credentials;
 	}
@@ -150,29 +150,29 @@ function operationsWorkflow() {
 	const trigger = "When clicking 'Execute workflow'";
 	const split = 'One item per ticket';
 	workflow.nodes.push(
-		lmdNode('Label inline', { resource: 'label', operation: 'labelWithSpec' }, 660, 200),
-		lmdNode(
+		bcNode('Label inline', { resource: 'label', operation: 'labelWithSpec' }, 660, 200),
+		bcNode(
 			'Create batch',
 			{ resource: 'batch', operation: 'create', labeler, batchOptions: { name: 'n8n e2e' } },
 			660,
 			400,
 		),
-		lmdNode(
+		bcNode(
 			'Get batch',
 			{ resource: 'batch', operation: 'get', batchId: '={{ $json.id }}' },
 			880,
 			400,
 		),
-		lmdNode(
+		bcNode(
 			'Cancel batch',
 			{ resource: 'batch', operation: 'cancel', batchId: '={{ $json.id }}' },
 			1100,
 			400,
 		),
-		lmdNode('List batches', { resource: 'batch', operation: 'getAll', limit: 10 }, 1320, 400),
-		lmdNode('Account', { resource: 'account', operation: 'get' }, 220, 600),
-		lmdNode('Labelers', { resource: 'labeler', operation: 'getAll', returnAll: true }, 220, 800),
-		lmdNode('Get labeler', { resource: 'labeler', operation: 'get', labeler }, 220, 1000),
+		bcNode('List batches', { resource: 'batch', operation: 'getAll', limit: 10 }, 1320, 400),
+		bcNode('Account', { resource: 'account', operation: 'get' }, 220, 600),
+		bcNode('Labelers', { resource: 'labeler', operation: 'getAll', returnAll: true }, 220, 800),
+		bcNode('Get labeler', { resource: 'labeler', operation: 'get', labeler }, 220, 1000),
 	);
 	connect(workflow.connections, split, 'Label inline');
 	connect(workflow.connections, split, 'Create batch');
@@ -183,19 +183,19 @@ function operationsWorkflow() {
 	connect(workflow.connections, trigger, 'Labelers');
 	connect(workflow.connections, trigger, 'Get labeler');
 
-	return { ...workflow, id: 'lmdE2eOperations', active: false };
+	return { ...workflow, id: 'bcE2eOpsWorkflow', active: false };
 }
 
 function triggerWorkflow(mockUrl) {
 	return {
-		id: 'lmdE2eTriggerFlo',
-		name: 'labelmydata e2e trigger',
+		id: 'bcE2eTriggerFlow',
+		name: 'batchclassify e2e trigger',
 		active: false,
 		nodes: [
 			{
 				id: randomUUID(),
-				name: 'labelmydata Trigger',
-				type: 'n8n-nodes-labelmydata.labelmydataTrigger',
+				name: 'batchclassify Trigger',
+				type: 'n8n-nodes-batchclassify.batchclassifyTrigger',
 				typeVersion: 1,
 				position: [0, 0],
 				webhookId: randomUUID(),
@@ -219,7 +219,7 @@ function triggerWorkflow(mockUrl) {
 			},
 		],
 		connections: {
-			'labelmydata Trigger': { main: [[{ node: 'Forward', type: 'main', index: 0 }]] },
+			'batchclassify Trigger': { main: [[{ node: 'Forward', type: 'main', index: 0 }]] },
 		},
 		settings: { executionOrder: 'v1' },
 	};
@@ -243,7 +243,7 @@ async function checkOperations(mock) {
 	mock.state.drops.set(labelPath, 1);
 	const balanceBefore = mock.state.balance;
 
-	const run = parseRun(await n8n('execute --id=lmdE2eOperations --rawOutput'));
+	const run = parseRun(await n8n('execute --id=bcE2eOpsWorkflow --rawOutput'));
 	assert.equal(run.status, 'success', JSON.stringify(run.data.resultData.error));
 	ok('operations workflow runs in n8n');
 
@@ -392,21 +392,21 @@ async function checkTrigger(mock) {
 		await rest.call('POST', '/owner/setup', owner);
 		await rest.login();
 
-		const { data: workflow } = await rest.call('GET', '/workflows/lmdE2eTriggerFlo');
-		await rest.call('POST', '/workflows/lmdE2eTriggerFlo/activate', {
+		const { data: workflow } = await rest.call('GET', '/workflows/bcE2eTriggerFlow');
+		await rest.call('POST', '/workflows/bcE2eTriggerFlow/activate', {
 			versionId: workflow.versionId,
 		});
 		const created = await waitFor('the webhook registration', () =>
 			webhookCalls().find((entry) => entry.method === 'POST'),
 		);
-		const triggerNode = workflow.nodes.find((node) => node.type.endsWith('labelmydataTrigger'));
+		const triggerNode = workflow.nodes.find((node) => node.type.endsWith('batchclassifyTrigger'));
 		assert.equal(created.body.url, `${n8nUrl}/webhook/${triggerNode.webhookId}/webhook`);
 		assert.deepEqual(created.body.events, ['batch.completed', 'label.low_confidence']);
 		assert.equal(created.body.min_confidence, 0.8);
-		assert.equal(created.body.description, 'n8n: labelmydata e2e trigger');
+		assert.equal(created.body.description, 'n8n: batchclassify e2e trigger');
 		assert.equal(mock.state.webhooks.size, 1);
 		const [hookId] = mock.state.webhooks.keys();
-		ok('activating the trigger registers a labelmydata webhook');
+		ok('activating the trigger registers a batchclassify webhook');
 
 		const completed = { id: randomUUID(), status: 'completed', rows_total: 3, rows_ok: 3 };
 		const [good] = await emit(mock, { type: 'batch.completed', data: completed });
@@ -471,14 +471,14 @@ async function checkTrigger(mock) {
 
 		const again = new Rest();
 		await again.login();
-		await again.call('POST', '/workflows/lmdE2eTriggerFlo/deactivate', {});
+		await again.call('POST', '/workflows/bcE2eTriggerFlow/deactivate', {});
 		await waitFor('the webhook removal', () =>
 			webhookCalls().find(
 				(entry) => entry.method === 'DELETE' && entry.path === `/v1/webhooks/${hookId}`,
 			),
 		);
 		assert.equal(mock.state.webhooks.size, 0);
-		ok('deactivating the trigger deletes the labelmydata webhook');
+		ok('deactivating the trigger deletes the batchclassify webhook');
 	} finally {
 		await stopN8n(n8nProcess);
 	}

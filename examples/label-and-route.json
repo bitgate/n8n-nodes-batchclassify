@@ -1,5 +1,5 @@
 {
-	"name": "labelmydata: label tickets and route by confidence",
+	"name": "batchclassify: label tickets and route by confidence",
 	"nodes": [
 		{
 			"parameters": {},
@@ -42,7 +42,7 @@
 			},
 			"id": "b0c1d2e3-0004-4000-8000-000000000004",
 			"name": "Label ticket",
-			"type": "n8n-nodes-labelmydata.labelmydata",
+			"type": "n8n-nodes-batchclassify.batchclassify",
 			"typeVersion": 1,
 			"position": [660, 0]
 		},

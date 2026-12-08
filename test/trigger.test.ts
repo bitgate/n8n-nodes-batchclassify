@@ -2,8 +2,8 @@ import type { IDataObject } from 'n8n-workflow';
 import { NodeOperationError, sleep } from 'n8n-workflow';
 import { describe, expect, it, vi } from 'vitest';
 
-import { LabelmydataTrigger } from '../nodes/LabelmydataTrigger/LabelmydataTrigger.node';
-import { signPayload } from '../nodes/LabelmydataTrigger/signature';
+import { BatchclassifyTrigger } from '../nodes/BatchclassifyTrigger/BatchclassifyTrigger.node';
+import { signPayload } from '../nodes/BatchclassifyTrigger/signature';
 import { hookContext, mockHttp, networkError, webhookContext, type Handler } from './harness';
 
 vi.mock('n8n-workflow', async (importOriginal) => ({
@@ -11,7 +11,7 @@ vi.mock('n8n-workflow', async (importOriginal) => ({
 	sleep: vi.fn(async () => {}),
 }));
 
-const trigger = new LabelmydataTrigger();
+const trigger = new BatchclassifyTrigger();
 const hooks = trigger.webhookMethods.default;
 const HOOK_ID = '3d0f7a52-8c1e-4b7a-9f4e-2b6c1d9e8a10';
 const SECRET = 'whsec_example00000000000000000000000';
@@ -97,7 +97,9 @@ describe('webhook lifecycle', () => {
 		});
 		const error = await hooks.create.call(context).catch((caught: unknown) => caught);
 		expect(error).toBeInstanceOf(NodeOperationError);
-		expect((error as Error).message).toBe('labelmydata can only send events to a public https URL');
+		expect((error as Error).message).toBe(
+			'batchclassify can only send events to a public https URL',
+		);
 		expect((error as NodeOperationError).description).toContain('http://localhost:5678/webhook/x');
 	});
 
@@ -135,7 +137,7 @@ describe('webhook lifecycle', () => {
 
 	it.each([
 		['the events changed', { events: ['batch.completed'] }],
-		['labelmydata disabled it', { enabled: false, disabled_reason: 'HTTP 410' }],
+		['batchclassify disabled it', { enabled: false, disabled_reason: 'HTTP 410' }],
 		['the threshold changed', { events: ['label.low_confidence'], min_confidence: 0.5 }],
 	])('checkExists replaces the webhook when %s', async (_reason, change) => {
 		const http = mockHttp(listing(remote(change)));
@@ -187,7 +189,7 @@ describe('webhook lifecycle', () => {
 		}
 	});
 
-	it('delete reports failure and keeps state when labelmydata is unreachable', async () => {
+	it('delete reports failure and keeps state when batchclassify is unreachable', async () => {
 		vi.mocked(sleep).mockClear();
 		const http = mockHttp(() => networkError('ECONNREFUSED'));
 		const { context, staticData, warn } = hookContext({
@@ -229,7 +231,7 @@ describe('webhook delivery', () => {
 			params: { events: options.events ?? ['batch.completed'] },
 			staticData: options.stored ?? { webhookId: HOOK_ID, webhookSecret: SECRET },
 			rawBody,
-			headers: { 'labelmydata-signature': signature, 'labelmydata-event': String(body.type) },
+			headers: { 'batchclassify-signature': signature, 'batchclassify-event': String(body.type) },
 			mode: options.mode,
 		});
 	}
@@ -260,7 +262,7 @@ describe('webhook delivery', () => {
 			params: { events: ['batch.completed'] },
 			staticData: { webhookId: HOOK_ID, webhookSecret: SECRET },
 			rawBody: rawBody.replace('"rows_total":3', '"rows_total":3000'),
-			headers: { 'labelmydata-signature': signature },
+			headers: { 'batchclassify-signature': signature },
 		});
 		const result = await trigger.webhook.call(context);
 		expect(result).toEqual({ noWebhookResponse: true });

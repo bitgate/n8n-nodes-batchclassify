@@ -8,8 +8,8 @@ import type {
 } from 'n8n-workflow';
 import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
-import { LOW_CONFIDENCE } from '../Labelmydata/constants';
-import { apiRequest } from '../Labelmydata/transport';
+import { LOW_CONFIDENCE } from '../Batchclassify/constants';
+import { apiRequest } from '../Batchclassify/transport';
 import { verifySignature } from './signature';
 
 interface WebhookState {
@@ -42,27 +42,27 @@ async function removeWebhook(this: IHookFunctions, webhookId: string): Promise<v
 	});
 }
 
-export class LabelmydataTrigger implements INodeType {
+export class BatchclassifyTrigger implements INodeType {
 	description: INodeTypeDescription = {
-		displayName: 'labelmydata Trigger',
-		name: 'labelmydataTrigger',
+		displayName: 'batchclassify Trigger',
+		name: 'batchclassifyTrigger',
 		icon: {
-			light: 'file:../Labelmydata/labelmydata.svg',
-			dark: 'file:../Labelmydata/labelmydata.dark.svg',
+			light: 'file:../Batchclassify/batchclassify.svg',
+			dark: 'file:../Batchclassify/batchclassify.dark.svg',
 		},
 		group: ['trigger'],
 		version: 1,
 		subtitle: '={{$parameter["events"].join(", ")}}',
 		description:
-			'Starts the workflow when a labelmydata batch finishes or a label comes back unsure',
+			'Starts the workflow when a batchclassify batch finishes or a label comes back unsure',
 		defaults: {
-			name: 'labelmydata Trigger',
+			name: 'batchclassify Trigger',
 		},
 		inputs: [],
 		outputs: [NodeConnectionTypes.Main],
 		credentials: [
 			{
-				name: 'labelmydataApi',
+				name: 'batchclassifyApi',
 				required: true,
 			},
 		],
@@ -168,7 +168,7 @@ export class LabelmydataTrigger implements INodeType {
 					throw isUrlProblem
 						? new NodeOperationError(
 								this.getNode(),
-								'labelmydata can only send events to a public https URL',
+								'batchclassify can only send events to a public https URL',
 								{
 									description: `n8n gave this webhook URL: ${url}. Set WEBHOOK_URL to your public n8n address, or use a tunnel while testing.`,
 								},
@@ -179,7 +179,7 @@ export class LabelmydataTrigger implements INodeType {
 				if (typeof created.id !== 'string' || typeof created.secret !== 'string') {
 					throw new NodeOperationError(
 						this.getNode(),
-						'labelmydata did not return a webhook ID and secret',
+						'batchclassify did not return a webhook ID and secret',
 					);
 				}
 				state.webhookId = created.id;
@@ -193,7 +193,7 @@ export class LabelmydataTrigger implements INodeType {
 					try {
 						await removeWebhook.call(this, state.webhookId);
 					} catch (error) {
-						this.logger.warn('labelmydata: could not delete the webhook', {
+						this.logger.warn('batchclassify: could not delete the webhook', {
 							webhookId: state.webhookId,
 							error: (error as Error).message,
 						});
@@ -213,7 +213,7 @@ export class LabelmydataTrigger implements INodeType {
 		const rawBody = request.rawBody
 			? request.rawBody.toString('utf8')
 			: JSON.stringify(this.getBodyData());
-		const header = this.getHeaderData()['labelmydata-signature'];
+		const header = this.getHeaderData()['batchclassify-signature'];
 		const signature = Array.isArray(header) ? header.join(',') : (header ?? '');
 
 		const nowSeconds = Math.floor(Date.now() / 1000);

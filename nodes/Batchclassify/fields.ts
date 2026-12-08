@@ -49,7 +49,7 @@ export function labelerLocator(displayOptions: IDisplayOptions): INodeProperties
 		type: 'resourceLocator',
 		default: { mode: 'list', value: '' },
 		required: true,
-		description: 'A labeler you built in labelmydata',
+		description: 'A labeler you built in batchclassify',
 		displayOptions,
 		modes: [
 			{

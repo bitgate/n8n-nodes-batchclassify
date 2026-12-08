@@ -2,9 +2,9 @@ import type { ILoadOptionsFunctions } from 'n8n-workflow';
 import { sleep } from 'n8n-workflow';
 import { describe, expect, it, vi } from 'vitest';
 
-import { LabelmydataApi } from '../credentials/LabelmydataApi.credentials';
-import { LABELMYDATA_BASE_URL } from '../nodes/Labelmydata/constants';
-import { Labelmydata } from '../nodes/Labelmydata/Labelmydata.node';
+import { BatchclassifyApi } from '../credentials/BatchclassifyApi.credentials';
+import { BATCHCLASSIFY_BASE_URL } from '../nodes/Batchclassify/constants';
+import { Batchclassify } from '../nodes/Batchclassify/Batchclassify.node';
 import { executeContext, mockHttp, type Handler, type ParamValue } from './harness';
 import { BATCH_ID, IMAGE_LABELER_ID, LABELER_ID, batch, labeler } from './fixtures';
 
@@ -13,7 +13,7 @@ vi.mock('n8n-workflow', async (importOriginal) => ({
 	sleep: vi.fn(async () => {}),
 }));
 
-const node = new Labelmydata();
+const node = new Batchclassify();
 
 function routes(table: Record<string, Handler>): Handler {
 	return (request, index) => {
@@ -294,8 +294,8 @@ describe('Labeler and Account', () => {
 
 describe('credential', () => {
 	it('sends the key as a Bearer token and tests it against /v1/me', () => {
-		const credential = new LabelmydataApi();
-		expect(credential.name).toBe('labelmydataApi');
+		const credential = new BatchclassifyApi();
+		expect(credential.name).toBe('batchclassifyApi');
 		expect(credential.authenticate).toEqual({
 			type: 'generic',
 			properties: { headers: { Authorization: '=Bearer {{$credentials.apiKey}}' } },
@@ -305,7 +305,7 @@ describe('credential', () => {
 			url: '/v1/me',
 		});
 		const baseUrl = credential.properties.find((property) => property.name === 'baseUrl');
-		expect(baseUrl?.default).toBe(LABELMYDATA_BASE_URL);
+		expect(baseUrl?.default).toBe(BATCHCLASSIFY_BASE_URL);
 		const apiKey = credential.properties.find((property) => property.name === 'apiKey');
 		expect(apiKey?.typeOptions?.password).toBe(true);
 	});

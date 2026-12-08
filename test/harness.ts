@@ -11,7 +11,7 @@ import type {
 import { vi } from 'vitest';
 
 export const BASE_URL = 'https://api.example.test';
-export const API_KEY = 'lmd_live_example_dummy_key';
+export const API_KEY = 'bc_live_example_dummy_key';
 
 export interface RecordedRequest {
 	method: string;
@@ -34,7 +34,7 @@ export type Handler = (request: RecordedRequest, index: number) => MockResponse 
 export function mockHttp(handler: Handler) {
 	const requests: RecordedRequest[] = [];
 	const fn = vi.fn(async (credentialType: string, options: IHttpRequestOptions) => {
-		if (credentialType !== 'labelmydataApi')
+		if (credentialType !== 'batchclassifyApi')
 			throw new Error(`unexpected credential ${credentialType}`);
 		const url = String(options.url);
 		const request: RecordedRequest = {
@@ -76,8 +76,8 @@ export interface ContextOptions {
 
 export const NODE: INode = {
 	id: 'node-0001',
-	name: 'labelmydata',
-	type: 'n8n-nodes-labelmydata.labelmydata',
+	name: 'batchclassify',
+	type: 'n8n-nodes-batchclassify.batchclassify',
 	typeVersion: 1,
 	position: [0, 0],
 	parameters: {},
@@ -150,8 +150,8 @@ export function hookContext(options: HookOptions) {
 	const context = {
 		getNode: () => ({
 			...NODE,
-			name: 'labelmydata Trigger',
-			type: 'n8n-nodes-labelmydata.labelmydataTrigger',
+			name: 'batchclassify Trigger',
+			type: 'n8n-nodes-batchclassify.batchclassifyTrigger',
 		}),
 		getCredentials: async () => ({ apiKey: API_KEY, baseUrl: BASE_URL }),
 		getNodeParameter: (name: string, fallback?: unknown) => options.params[name] ?? fallback,
