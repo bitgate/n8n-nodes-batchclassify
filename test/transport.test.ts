@@ -67,7 +67,7 @@ describe('apiRequest', () => {
 
 		const fallback = await call(sequence(ok), {}, '  ');
 		await fallback.promise;
-		expect(fallback.http.requests[0].url).toBe('https://labelmydata.bitgate.dev/v1/me');
+		expect(fallback.http.requests[0].url).toBe('https://batchclassify.com/v1/me');
 	});
 
 	it('waits for Retry-After on 429, capped at 60 seconds', async () => {
