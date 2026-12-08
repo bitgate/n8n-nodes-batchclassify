@@ -1,7 +1,7 @@
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 
-export const MOCK_API_KEY = 'lmd_live_e2emockkey000000000000000';
+export const MOCK_API_KEY = 'bc_live_e2emockkey000000000000000';
 export const TABLE_LABELER_ID = '6f1c2b8e-4c1a-4a52-9a53-0c1f3e2d7b10';
 export const IMAGE_LABELER_ID = '0a9b8c7d-6e5f-4a3b-8c2d-1e0f9a8b7c6d';
 
@@ -212,10 +212,10 @@ export async function startMockServer({ port = 0, host = '127.0.0.1' } = {}) {
 				redirect: 'manual',
 				headers: {
 					'content-type': 'application/json',
-					'user-agent': 'labelmydata-webhooks/1',
-					'Labelmydata-Signature': header,
-					'Labelmydata-Event': type,
-					'Labelmydata-Delivery': randomUUID(),
+					'user-agent': 'batchclassify-webhooks/1.0 (+https://batchclassify.com)',
+					'Batchclassify-Signature': header,
+					'Batchclassify-Event': type,
+					'Batchclassify-Delivery': randomUUID(),
 				},
 				body: sent,
 			});
@@ -485,5 +485,5 @@ export async function startMockServer({ port = 0, host = '127.0.0.1' } = {}) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
 	const mock = await startMockServer({ port: Number(process.env.PORT ?? 4010) });
-	console.log(`labelmydata mock API on ${mock.url} (key ${MOCK_API_KEY})`);
+	console.log(`batchclassify mock API on ${mock.url} (key ${MOCK_API_KEY})`);
 }

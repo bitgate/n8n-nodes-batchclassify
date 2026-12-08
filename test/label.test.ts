@@ -2,7 +2,7 @@ import type { IDataObject, INodeExecutionData } from 'n8n-workflow';
 import { NodeApiError, NodeOperationError, sleep } from 'n8n-workflow';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Labelmydata } from '../nodes/Labelmydata/Labelmydata.node';
+import { Batchclassify } from '../nodes/Batchclassify/Batchclassify.node';
 import { executeContext, mockHttp, type Handler, type ParamValue } from './harness';
 import {
 	failedResult,
@@ -19,7 +19,7 @@ vi.mock('n8n-workflow', async (importOriginal) => ({
 }));
 
 const KEY_PATTERN = /^[A-Za-z0-9_.:-]{8,128}$/;
-const node = new Labelmydata();
+const node = new Batchclassify();
 
 const tickets: INodeExecutionData[] = [
 	{ json: { ticket_id: 1, message: 'I was charged twice', internal_notes: 'x'.repeat(50) } },
@@ -349,7 +349,7 @@ describe('failures', () => {
 				items: tickets.slice(0, 2),
 				http: mockHttp(labelHandler(handlerOverrides)),
 			}),
-		).rejects.toThrow('labelmydata could not label this item: This image is too big');
+		).rejects.toThrow('batchclassify could not label this item: This image is too big');
 
 		const [output] = await run({
 			params: labelerParams,

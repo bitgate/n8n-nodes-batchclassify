@@ -5,7 +5,7 @@ import {
 	parseSignatureHeader,
 	signPayload,
 	verifySignature,
-} from '../nodes/LabelmydataTrigger/signature';
+} from '../nodes/BatchclassifyTrigger/signature';
 
 const secret = 'whsec_example0000000000000000000000000';
 const otherSecret = 'whsec_dummy00000000000000000000000000';

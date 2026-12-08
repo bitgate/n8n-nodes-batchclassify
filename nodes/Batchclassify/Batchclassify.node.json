@@ -1,0 +1,15 @@
+{
+	"node": "n8n-nodes-batchclassify.batchclassify",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["AI", "Data & Storage"],
+	"subcategories": {
+		"AI": ["Root Nodes", "Miscellaneous"]
+	},
+	"resources": {
+		"credentialDocumentation": [
+			{ "url": "https://github.com/bitgate/n8n-nodes-batchclassify#credentials" }
+		],
+		"primaryDocumentation": [{ "url": "https://github.com/bitgate/n8n-nodes-batchclassify#readme" }]
+	}
+}

@@ -40,7 +40,7 @@ export const labelProperties: INodeProperties[] = [
 				name: 'Label With Labeler',
 				value: 'labelWithLabeler',
 				action: 'Label a row or image with a labeler',
-				description: 'Use a labeler you built in labelmydata',
+				description: 'Use a labeler you built in batchclassify',
 			},
 		],
 		default: 'labelWithLabeler',
@@ -218,7 +218,7 @@ export async function executeLabel(this: IExecuteFunctions): Promise<INodeExecut
 	for (let itemIndex = 0; itemIndex < items.length; itemIndex++) {
 		const outcome =
 			outcomes.get(itemIndex) ??
-			new NodeOperationError(node, 'labelmydata sent no result for this item', { itemIndex });
+			new NodeOperationError(node, 'batchclassify sent no result for this item', { itemIndex });
 		const base: IDataObject = includeInput ? { ...items[itemIndex].json } : {};
 
 		if (outcome instanceof Error) {
@@ -249,7 +249,7 @@ export async function executeLabel(this: IExecuteFunctions): Promise<INodeExecut
 		if (result.status === 'failed') {
 			const error = new NodeOperationError(
 				node,
-				`labelmydata could not label this item: ${result.error}`,
+				`batchclassify could not label this item: ${result.error}`,
 				{
 					itemIndex,
 					description:

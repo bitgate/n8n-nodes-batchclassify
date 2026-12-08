@@ -69,7 +69,7 @@ export const batchProperties: INodeProperties[] = [
 		displayOptions: { show: create },
 		options: [
 			{ name: 'Inline Spec', value: 'spec', description: 'Questions you write right here' },
-			{ name: 'Labeler', value: 'labeler', description: 'A labeler you built in labelmydata' },
+			{ name: 'Labeler', value: 'labeler', description: 'A labeler you built in batchclassify' },
 		],
 	},
 	labelerLocator({ show: { ...create, labelingWith: ['labeler'] } }),
@@ -130,7 +130,7 @@ export const batchProperties: INodeProperties[] = [
 				name: 'name',
 				type: 'string',
 				default: '',
-				description: 'Shown in the runs list in labelmydata',
+				description: 'Shown in the runs list in batchclassify',
 			},
 			{
 				displayName: 'Notify by Email',

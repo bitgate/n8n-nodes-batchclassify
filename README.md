@@ -1,17 +1,17 @@
-# n8n-nodes-labelmydata
+# n8n-nodes-batchclassify
 
-Label rows and images with your labelmydata labelers right inside n8n, then route every result by confidence: sure answers go straight through, unsure ones go to a human.
+Label rows and images with your batchclassify labelers right inside n8n, then route every result by confidence: sure answers go straight through, unsure ones go to a human.
 
 Works as a regular node, as an **AI Agent tool**, and as a **trigger** for finished batches and low confidence labels.
 
 ## Installation
 
-In n8n, open **Settings > Community Nodes > Install**, enter `n8n-nodes-labelmydata` and install. On self-hosted n8n without the UI installer, run `npm install n8n-nodes-labelmydata` in `~/.n8n/nodes` and restart.
+In n8n, open **Settings > Community Nodes > Install**, enter `n8n-nodes-batchclassify` and install. On self-hosted n8n without the UI installer, run `npm install n8n-nodes-batchclassify` in `~/.n8n/nodes` and restart.
 
 ## Credentials
 
-1. In labelmydata, open **API** and create a key. It starts with `lmd_live_`.
-2. In n8n, add a **Labelmydata API** credential and paste the key. Leave **Base URL** as it is.
+1. In batchclassify, open **API** and create a key. It starts with `bc_live_`.
+2. In n8n, add a **Batchclassify API** credential and paste the key. Leave **Base URL** as it is.
 
 n8n checks the key when you save the credential.
 
@@ -52,17 +52,17 @@ Turn on **Settings > On Error > Continue (using error output)** to send rows tha
 
 ## Trigger
 
-**labelmydata Trigger** registers a webhook in labelmydata when you activate the workflow and removes it when you deactivate it. Pick the events:
+**batchclassify Trigger** registers a webhook in batchclassify when you activate the workflow and removes it when you deactivate it. Pick the events:
 
 - **Batch Completed**: the batch is done; the item has the summary and result download links
 - **Batch Failed**: the batch stopped with an error
 - **Low Confidence Label**: an API label came back under your **Min Confidence**
 
-Every event is signed; the trigger checks the signature and timestamp and rejects anything else with 401. labelmydata only sends to public https URLs, so self-hosted n8n needs `WEBHOOK_URL` set to its public address (or a tunnel while testing). If you rotate the signing secret in labelmydata, deactivate and reactivate the workflow.
+Every event is signed; the trigger checks the signature and timestamp and rejects anything else with 401. batchclassify only sends to public https URLs, so self-hosted n8n needs `WEBHOOK_URL` set to its public address (or a tunnel while testing). If you rotate the signing secret in batchclassify, deactivate and reactivate the workflow.
 
 ## AI Agent tool
 
-Add **labelmydata** as a tool of an AI Agent node to let the agent classify text or images with your labelers. Use `$fromAI()` in the Row JSON or Image URL fields to let the agent fill them in.
+Add **batchclassify** as a tool of an AI Agent node to let the agent classify text or images with your labelers. Use `$fromAI()` in the Row JSON or Image URL fields to let the agent fill them in.
 
 ## Compatibility
 
@@ -86,8 +86,8 @@ One-time setup:
 
 1. Make this GitHub repository public. npm provenance and n8n verification both need a public source repo.
 2. npm needs the package to exist before it can trust a workflow, so the first publish uses a token: on npmjs.com create a Granular Access Token with read and write access, add it to this repo as the Actions secret `NPM_TOKEN`, then push the tag: `git tag v0.1.0 && git push origin v0.1.0`.
-3. On npmjs.com open the package **Settings > Trusted Publisher**, choose GitHub Actions and enter owner `bitgate`, repository `n8n-nodes-labelmydata`, workflow `publish.yml`. Then delete the `NPM_TOKEN` secret and set publishing access to disallow tokens.
-4. Run `npx @n8n/scan-community-package n8n-nodes-labelmydata` and make sure it passes.
+3. On npmjs.com open the package **Settings > Trusted Publisher**, choose GitHub Actions and enter owner `bitgate`, repository `n8n-nodes-batchclassify`, workflow `publish.yml`. Then delete the `NPM_TOKEN` secret and set publishing access to disallow tokens.
+4. Run `npx @n8n/scan-community-package n8n-nodes-batchclassify` and make sure it passes.
 5. Submit the package for verification in the [n8n Creator Portal](https://creators.n8n.io). Reviews take up to four weeks.
 
 Every release after that: `npm version patch` (or `minor`) on `master`, then `git push --follow-tags`.
