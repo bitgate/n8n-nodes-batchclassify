@@ -98,13 +98,13 @@ function readParam(
 	}
 	if (value === undefined) return fallback;
 	if (extractValue && value !== null && typeof value === 'object' && '__rl' in value) {
-		return (value as { value: unknown }).value;
+		return (value as unknown as { value: unknown }).value;
 	}
 	return value;
 }
 
 export function executeContext(options: ContextOptions): IExecuteFunctions {
-	const items = options.items ?? [{ json: {} }];
+	const items: INodeExecutionData[] = options.items ?? [{ json: {} }];
 	const credentials = { apiKey: API_KEY, baseUrl: options.baseUrl ?? BASE_URL };
 
 	const context = {
