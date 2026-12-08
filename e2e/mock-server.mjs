@@ -160,7 +160,7 @@ export async function startMockServer({ port = 0, host = '127.0.0.1' } = {}) {
 			throw new HttpError(402, 'insufficient_credit', `This needs ${credits} credits`, {
 				needed: credits,
 				balance: state.balance,
-				top_up_url: 'https://labelmydata.bitgate.dev/app/credits',
+				top_up_url: 'https://batchclassify.com/app/credits',
 			});
 		}
 		state.balance -= credits;
@@ -259,7 +259,7 @@ export async function startMockServer({ port = 0, host = '127.0.0.1' } = {}) {
 					balance_credits: state.balance,
 					plan: 'none',
 					plan_status: null,
-					top_up_url: 'https://labelmydata.bitgate.dev/app/credits',
+					top_up_url: 'https://batchclassify.com/app/credits',
 					key: {
 						id: '22222222-3333-4444-8555-666666666666',
 						name: 'n8n e2e',
