@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # No registry-url here: setup-node would write an empty token line that blocks the OIDC exchange
       - uses: actions/setup-node@v4
